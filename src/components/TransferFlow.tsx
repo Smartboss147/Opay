@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { ChevronLeft, History, Scan, HelpCircle, ChevronRight, Search, CheckCircle2, Store, Landmark, CreditCard } from 'lucide-react';
+import { ChevronLeft, History, Scan, HelpCircle, ChevronRight, Search, CheckCircle2, Store, Landmark, CreditCard, Printer, Share2 } from 'lucide-react';
 import { motion, AnimatePresence } from 'motion/react';
 import { RECENT_CONTACTS, BANKS } from '../mockData';
 import { Transaction } from '../types';
@@ -17,9 +17,14 @@ export default function TransferFlow({ type, onClose, onComplete }: TransferFlow
   const [bank, setBank] = useState(BANKS[0]);
   const [accountNumber, setAccountNumber] = useState('');
   const [isProcessing, setIsProcessing] = useState(false);
+  const [transactionId] = useState(`OPY${Math.random().toString(36).substr(2, 10).toUpperCase()}`);
 
   const handleNext = () => {
     if (step < 3) setStep(step + 1);
+  };
+
+  const handlePrint = () => {
+    window.print();
   };
 
   const handleConfirm = () => {
@@ -27,7 +32,7 @@ export default function TransferFlow({ type, onClose, onComplete }: TransferFlow
     // Simulate API call
     setTimeout(() => {
       const newTx: Transaction = {
-        id: Math.random().toString(36).substr(2, 9),
+        id: transactionId,
         title: type === 'To Bank' ? `Transfer to ${recipient || 'Unknown'}` : `Transfer to ${recipient || 'OPay User'}`,
         amount: -parseFloat(amount),
         date: new Date().toISOString(),
@@ -45,7 +50,7 @@ export default function TransferFlow({ type, onClose, onComplete }: TransferFlow
 
   return (
     <div className="fixed inset-0 bg-[#121212] z-[60] flex flex-col">
-      <header className="flex justify-between items-center px-4 py-4 border-b border-gray-800">
+      <header className="flex justify-between items-center px-4 py-4 border-b border-gray-800 no-print">
         <div className="flex items-center gap-4">
           <button onClick={step === 4 ? onClose : () => setStep(s => s > 1 ? s - 1 : 1)} className="text-white">
             <ChevronLeft size={24} />
@@ -59,13 +64,13 @@ export default function TransferFlow({ type, onClose, onComplete }: TransferFlow
         )}
       </header>
 
-      <div className="flex-1 overflow-y-auto pb-8">
+      <div className="flex-1 overflow-y-auto pb-8 scrollbar-hide">
         <AnimatePresence mode="wait">
           {step === 1 && type === 'Withdraw' ? (
             <motion.div 
               initial={{ opacity: 0, x: 20 }}
               animate={{ opacity: 1, x: 0 }}
-              className="p-4 flex flex-col gap-4"
+              className="p-4 flex flex-col gap-4 no-print"
             >
               {[
                 { icon: Store, title: 'Withdraw via OPay merchants', sub: 'Send money to an OPay merchant\'s wallet and get cash equivalent' },
@@ -92,7 +97,7 @@ export default function TransferFlow({ type, onClose, onComplete }: TransferFlow
               initial={{ opacity: 0, x: 20 }}
               animate={{ opacity: 1, x: 0 }}
               exit={{ opacity: 0, x: -20 }}
-              className="p-4 flex flex-col gap-4"
+              className="p-4 flex flex-col gap-4 no-print"
             >
               {/* Ad Banner */}
               <div className="bg-gradient-to-r from-green-900 to-black rounded-xl p-4 overflow-hidden relative border border-green-500/20">
@@ -186,7 +191,7 @@ export default function TransferFlow({ type, onClose, onComplete }: TransferFlow
             <motion.div 
               initial={{ opacity: 0, x: 20 }}
               animate={{ opacity: 1, x: 0 }}
-              className="p-4 flex flex-col gap-6"
+              className="p-4 flex flex-col gap-6 no-print"
             >
               <div className="text-center mt-8">
                 <p className="text-gray-500 text-sm mb-2">Transfer Amount</p>
@@ -234,7 +239,7 @@ export default function TransferFlow({ type, onClose, onComplete }: TransferFlow
             <motion.div 
               initial={{ opacity: 0, scale: 0.95 }}
               animate={{ opacity: 1, scale: 1 }}
-              className="p-6 flex flex-col items-center justify-center h-full gap-8"
+              className="p-6 flex flex-col items-center justify-center h-full gap-8 no-print"
             >
               {isProcessing ? (
                 <div className="flex flex-col items-center gap-6">
@@ -278,11 +283,11 @@ export default function TransferFlow({ type, onClose, onComplete }: TransferFlow
             <motion.div 
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
-              className="p-4 flex flex-col gap-4 items-center"
+              className="p-4 flex flex-col gap-4 items-center min-h-screen"
             >
-              <div className="bg-white w-full max-w-sm rounded-3xl p-8 flex flex-col items-center relative overflow-hidden text-black shadow-2xl">
-                  {/* Decorative notch */}
-                  <div className="absolute top-0 left-1/2 -translate-x-1/2 w-32 h-6 bg-[#121212] rounded-b-2xl"></div>
+              <div id="printable-receipt" className="bg-white w-full max-w-sm rounded-3xl p-8 flex flex-col items-center relative overflow-hidden text-black shadow-2xl">
+                  {/* Decorative notch - hidden on print */}
+                  <div className="absolute top-0 left-1/2 -translate-x-1/2 w-32 h-6 bg-[#121212] rounded-b-2xl no-print"></div>
                   
                   <div className="w-16 h-16 bg-[#00D094] rounded-full flex items-center justify-center mb-4 mt-4">
                     <CheckCircle2 size={40} className="text-white" />
@@ -298,7 +303,7 @@ export default function TransferFlow({ type, onClose, onComplete }: TransferFlow
                   <div className="w-full flex flex-col gap-4 border-t border-dashed border-gray-300 pt-6">
                       <div className="flex justify-between text-sm">
                           <span className="text-gray-500">Recipient</span>
-                          <span className="font-bold uppercase">{recipient || 'OPay User'}</span>
+                          <span className="font-bold uppercase text-right ml-4">{recipient || 'OPay User'}</span>
                       </div>
                       <div className="flex justify-between text-sm">
                           <span className="text-gray-500">Account Number</span>
@@ -310,7 +315,7 @@ export default function TransferFlow({ type, onClose, onComplete }: TransferFlow
                       </div>
                       <div className="flex justify-between text-sm">
                           <span className="text-gray-500">Transaction ID</span>
-                          <span className="font-bold font-mono">OPY{Math.random().toString(36).substr(2, 10).toUpperCase()}</span>
+                          <span className="font-bold font-mono">{transactionId}</span>
                       </div>
                       <div className="flex justify-between text-sm">
                           <span className="text-gray-500">Status</span>
@@ -323,9 +328,18 @@ export default function TransferFlow({ type, onClose, onComplete }: TransferFlow
                   </div>
               </div>
               
-              <div className="w-full flex gap-3 mt-4">
-                  <button onClick={onClose} className="flex-1 bg-white/10 text-white font-bold py-4 rounded-xl">Share Receipt</button>
-                  <button onClick={onClose} className="flex-1 bg-[#00D094] text-black font-bold py-4 rounded-xl">Done</button>
+              <div className="w-full flex flex-col gap-3 mt-4 no-print">
+                  <div className="flex gap-3">
+                    <button onClick={handlePrint} className="flex-1 bg-white/10 text-white font-bold py-4 rounded-xl flex items-center justify-center gap-2">
+                        <Printer size={20} />
+                        Print Receipt
+                    </button>
+                    <button onClick={onClose} className="flex-1 bg-white/10 text-white font-bold py-4 rounded-xl flex items-center justify-center gap-2">
+                        <Share2 size={20} />
+                        Share
+                    </button>
+                  </div>
+                  <button onClick={onClose} className="w-full bg-[#00D094] text-black font-bold py-4 rounded-xl">Done</button>
               </div>
             </motion.div>
           )}

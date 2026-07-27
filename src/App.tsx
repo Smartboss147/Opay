@@ -46,12 +46,16 @@ export default function App() {
     localStorage.setItem('opay_user_data_v2', JSON.stringify({ balance: newBalance, transactions: newTransactions }));
   };
 
-  const handleTransactionComplete = (newTx: Transaction) => {
+  const recordTransaction = (newTx: Transaction) => {
     const newBalance = user.balance + newTx.amount;
     const newTxs = [newTx, ...transactions];
     setUser(prev => ({ ...prev, balance: newBalance }));
     setTransactions(newTxs);
     saveState(newBalance, newTxs);
+  };
+
+  const handleTransactionComplete = (newTx: Transaction) => {
+    recordTransaction(newTx);
     setActiveFlow(null);
   };
 
@@ -80,7 +84,7 @@ export default function App() {
         <TransferFlow 
           type={activeFlow} 
           onClose={() => setActiveFlow(null)}
-          onComplete={handleTransactionComplete}
+          onComplete={recordTransaction}
         />
       );
     }
