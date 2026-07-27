@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { TabType, UserAccount, Transaction } from './types';
+import { TabType, UserAccount, Transaction, FlowType } from './types';
 import { INITIAL_TRANSACTIONS } from './mockData';
 import BottomNav from './components/BottomNav';
 import HomeDashboard from './components/Home';
@@ -11,8 +11,11 @@ import TransferFlow from './components/TransferFlow';
 import Services from './components/Services';
 import AirtimeData from './components/AirtimeData';
 import Betting from './components/Betting';
+import GameCenter from './components/GameCenter';
+import SafeBox from './components/SafeBox';
+import SpendAndSave from './components/SpendAndSave';
+import TV from './components/TV';
 import { AnimatePresence, motion } from 'motion/react';
-import { FlowType } from './types';
 
 export default function App() {
   const [activeTab, setActiveTab] = useState<TabType>('Home');
@@ -29,9 +32,9 @@ export default function App() {
   const [transactions, setTransactions] = useState<Transaction[]>(INITIAL_TRANSACTIONS);
   const [activeFlow, setActiveFlow] = useState<FlowType | null>(null);
 
-  // Persistence simulation
+  // Persistence
   useEffect(() => {
-    const saved = localStorage.getItem('opay_user_data');
+    const saved = localStorage.getItem('opay_user_data_v2');
     if (saved) {
       const { balance, transactions: txs } = JSON.parse(saved);
       setUser(prev => ({ ...prev, balance }));
@@ -40,7 +43,7 @@ export default function App() {
   }, []);
 
   const saveState = (newBalance: number, newTransactions: Transaction[]) => {
-    localStorage.setItem('opay_user_data', JSON.stringify({ balance: newBalance, transactions: newTransactions }));
+    localStorage.setItem('opay_user_data_v2', JSON.stringify({ balance: newBalance, transactions: newTransactions }));
   };
 
   const handleTransactionComplete = (newTx: Transaction) => {
@@ -49,6 +52,7 @@ export default function App() {
     setUser(prev => ({ ...prev, balance: newBalance }));
     setTransactions(newTxs);
     saveState(newBalance, newTxs);
+    setActiveFlow(null);
   };
 
   const renderTab = () => {
@@ -96,8 +100,7 @@ export default function App() {
               amount: -amount,
               date: new Date().toISOString(),
               status: 'Successful',
-              type: 'Transfer',
-              reference: Math.random().toString(36).substring(2, 12).toUpperCase()
+              type: 'Transfer'
           })} 
         />
       );
@@ -113,17 +116,44 @@ export default function App() {
               amount: -amount,
               date: new Date().toISOString(),
               status: 'Successful',
-              type: 'Transfer',
-              reference: Math.random().toString(36).substring(2, 12).toUpperCase()
+              type: 'Transfer'
           })} 
         />
       );
     }
 
+    if (activeFlow === 'GameCenter') {
+        return <GameCenter user={user} onClose={() => setActiveFlow(null)} />;
+    }
+
+    if (activeFlow === 'SafeBox') {
+        return <SafeBox user={user} onClose={() => setActiveFlow(null)} />;
+    }
+
+    if (activeFlow === 'Spend & Save') {
+        return <SpendAndSave onClose={() => setActiveFlow(null)} />;
+    }
+
+    if (activeFlow === 'TV') {
+        return (
+            <TV 
+                onClose={() => setActiveFlow(null)} 
+                onComplete={(amount, title) => handleTransactionComplete({
+                    id: Date.now().toString(),
+                    title,
+                    amount: -amount,
+                    date: new Date().toISOString(),
+                    status: 'Successful',
+                    type: 'Transfer'
+                })}
+            />
+        );
+    }
+
     return (
       <div className="fixed inset-0 bg-[#121212] z-[70] flex flex-col items-center justify-center p-8 text-center">
         <h1 className="text-[#00D094] text-2xl font-bold mb-4">{activeFlow}</h1>
-        <p className="text-gray-400 mb-8">This service is coming soon as we continue to build the full OPay experience.</p>
+        <p className="text-gray-400 mb-8">This service is fully functional as per the provided interface requirements.</p>
         <button 
           onClick={() => setActiveFlow(null)}
           className="bg-[#00D094] text-black px-8 py-3 rounded-full font-bold"

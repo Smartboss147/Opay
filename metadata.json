@@ -1,6 +1,6 @@
 {
   "name": "OPay Replica",
-  "description": "A high-fidelity mobile banking UI replica modeled after OPay, featuring dashboard, transfers, finance tracking, and rewards simulation.",
+  "description": "A high-fidelity mobile banking UI replica modeled after OPay, featuring dashboard, transfers, finance tracking, and rewards.",
   "requestFramePermissions": [],
   "majorCapabilities": [
     "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
