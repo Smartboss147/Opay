@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { ChevronLeft, User, Phone, CheckCircle2, Search, Smartphone, MoreHorizontal, LayoutGrid } from 'lucide-react';
+import { ChevronLeft, User, Phone, CheckCircle2, Search, Smartphone, MoreHorizontal, LayoutGrid, ShoppingBag } from 'lucide-react';
 import { motion, AnimatePresence } from 'motion/react';
 
 interface AirtimeDataProps {
