@@ -31,10 +31,11 @@ export default function TransferFlow({ type, onClose, onComplete }: TransferFlow
     setIsProcessing(true);
     // Simulate API call
     setTimeout(() => {
+      const totalAmount = parseFloat(amount) + 0.70;
       const newTx: Transaction = {
         id: transactionId,
         title: type === 'To Bank' ? `Transfer to ${recipient || 'Unknown'}` : `Transfer to ${recipient || 'OPay User'}`,
-        amount: -parseFloat(amount),
+        amount: -totalAmount,
         date: new Date().toISOString(),
         type: type === 'Withdraw' ? 'Withdrawal' : 'Transfer',
         status: 'Successful',
@@ -193,7 +194,18 @@ export default function TransferFlow({ type, onClose, onComplete }: TransferFlow
               animate={{ opacity: 1, x: 0 }}
               className="p-4 flex flex-col gap-6 no-print"
             >
-              <div className="text-center mt-8">
+              <div className="flex flex-col gap-2 bg-[#1E2228] p-5 rounded-2xl border border-gray-800 mt-4">
+                <label className="text-gray-500 text-[10px] font-black uppercase tracking-widest">Recipient Full Name</label>
+                <input 
+                  type="text"
+                  value={recipient}
+                  onChange={(e) => setRecipient(e.target.value)}
+                  placeholder="Enter recipient's full name"
+                  className="bg-transparent text-white text-lg font-bold focus:outline-none placeholder-gray-700 w-full"
+                />
+              </div>
+
+              <div className="text-center mt-4">
                 <p className="text-gray-500 text-sm mb-2">Transfer Amount</p>
                 <div className="flex items-baseline justify-center gap-1">
                   <span className="text-white text-2xl font-bold">₦</span>
@@ -210,12 +222,12 @@ export default function TransferFlow({ type, onClose, onComplete }: TransferFlow
 
               <div className="bg-[#1E2228] rounded-2xl p-5 flex flex-col gap-4">
                 <div className="flex justify-between items-center">
-                  <span className="text-gray-500 text-sm">Recipient</span>
-                  <span className="text-white text-sm font-bold">{recipient || 'Unknown User'}</span>
-                </div>
-                <div className="flex justify-between items-center">
                   <span className="text-gray-500 text-sm">Account Number</span>
                   <span className="text-white text-sm font-bold">{accountNumber}</span>
+                </div>
+                <div className="flex justify-between items-center">
+                  <span className="text-gray-500 text-sm">Transfer Fee</span>
+                  <span className="text-[#00D094] text-sm font-bold">₦0.70</span>
                 </div>
                 {type === 'To Bank' && (
                   <div className="flex justify-between items-center">
@@ -255,12 +267,16 @@ export default function TransferFlow({ type, onClose, onComplete }: TransferFlow
                   <h2 className="text-white text-2xl font-black">Confirm Payment</h2>
                   <div className="bg-[#1E2228] w-full rounded-2xl p-6 flex flex-col gap-4">
                       <div className="flex justify-between">
+                          <span className="text-gray-500">Recipient</span>
+                          <span className="text-white font-bold uppercase">{recipient || 'OPay User'}</span>
+                      </div>
+                      <div className="flex justify-between">
                           <span className="text-gray-500">Amount</span>
                           <span className="text-white font-bold text-xl">₦{parseFloat(amount).toLocaleString('en-NG', { minimumFractionDigits: 2 })}</span>
                       </div>
                       <div className="flex justify-between">
                           <span className="text-gray-500">Fee</span>
-                          <span className="text-[#00D094] font-bold">FREE</span>
+                          <span className="text-[#00D094] font-bold">₦0.70</span>
                       </div>
                       <hr className="border-gray-800" />
                       <div className="flex justify-between">
@@ -272,7 +288,7 @@ export default function TransferFlow({ type, onClose, onComplete }: TransferFlow
                     onClick={handleConfirm}
                     className="bg-[#00D094] w-full text-black font-bold py-4 rounded-xl mt-4 text-lg"
                   >
-                    Pay ₦{parseFloat(amount).toLocaleString('en-NG', { minimumFractionDigits: 2 })}
+                    Pay ₦{(parseFloat(amount) + 0.70).toLocaleString('en-NG', { minimumFractionDigits: 2 })}
                   </button>
                 </div>
               )}
@@ -297,10 +313,18 @@ export default function TransferFlow({ type, onClose, onComplete }: TransferFlow
                   <p className="text-gray-500 text-sm mb-6">{new Date().toLocaleString()}</p>
                   
                   <div className="text-4xl font-black mb-8 tracking-tighter">
-                    -₦{parseFloat(amount).toLocaleString('en-NG', { minimumFractionDigits: 2 })}
+                    -₦{(parseFloat(amount) + 0.70).toLocaleString('en-NG', { minimumFractionDigits: 2 })}
                   </div>
                   
                   <div className="w-full flex flex-col gap-4 border-t border-dashed border-gray-300 pt-6">
+                      <div className="flex justify-between text-sm">
+                          <span className="text-gray-500">Amount</span>
+                          <span className="font-bold">₦{parseFloat(amount).toLocaleString('en-NG', { minimumFractionDigits: 2 })}</span>
+                      </div>
+                      <div className="flex justify-between text-sm">
+                          <span className="text-gray-500">Transfer Fee</span>
+                          <span className="font-bold">₦0.70</span>
+                      </div>
                       <div className="flex justify-between text-sm">
                           <span className="text-gray-500">Recipient</span>
                           <span className="font-bold uppercase text-right ml-4">{recipient || 'OPay User'}</span>
