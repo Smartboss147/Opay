@@ -1,0 +1,160 @@
+import { useState, useEffect } from 'react';
+import { TabType, UserAccount, Transaction } from './types';
+import { INITIAL_TRANSACTIONS } from './mockData';
+import BottomNav from './components/BottomNav';
+import HomeDashboard from './components/Home';
+import Finance from './components/Finance';
+import Cards from './components/Cards';
+import Rewards from './components/Rewards';
+import Me from './components/Me';
+import TransferFlow from './components/TransferFlow';
+import Services from './components/Services';
+import AirtimeData from './components/AirtimeData';
+import Betting from './components/Betting';
+import { AnimatePresence, motion } from 'motion/react';
+import { FlowType } from './types';
+
+export default function App() {
+  const [activeTab, setActiveTab] = useState<TabType>('Home');
+  const [user, setUser] = useState<UserAccount>({
+    balance: 2000000.00,
+    oWealthBalance: 12000.50,
+    safeBoxBalance: 14.23,
+    gameBalance: 0.00,
+    interestToday: 0.12,
+    name: 'AVWEROSUO',
+    tier: 3,
+    accountNumber: '8104908260'
+  });
+  const [transactions, setTransactions] = useState<Transaction[]>(INITIAL_TRANSACTIONS);
+  const [activeFlow, setActiveFlow] = useState<FlowType | null>(null);
+
+  // Persistence simulation
+  useEffect(() => {
+    const saved = localStorage.getItem('opay_user_data');
+    if (saved) {
+      const { balance, transactions: txs } = JSON.parse(saved);
+      setUser(prev => ({ ...prev, balance }));
+      setTransactions(txs);
+    }
+  }, []);
+
+  const saveState = (newBalance: number, newTransactions: Transaction[]) => {
+    localStorage.setItem('opay_user_data', JSON.stringify({ balance: newBalance, transactions: newTransactions }));
+  };
+
+  const handleTransactionComplete = (newTx: Transaction) => {
+    const newBalance = user.balance + newTx.amount;
+    const newTxs = [newTx, ...transactions];
+    setUser(prev => ({ ...prev, balance: newBalance }));
+    setTransactions(newTxs);
+    saveState(newBalance, newTxs);
+  };
+
+  const renderTab = () => {
+    switch (activeTab) {
+      case 'Home':
+        return <HomeDashboard user={user} transactions={transactions} onAction={(action) => setActiveFlow(action as any)} />;
+      case 'Finance':
+        return <Finance user={user} />;
+      case 'Cards':
+        return <Cards />;
+      case 'Rewards':
+        return <Rewards />;
+      case 'Me':
+        return <Me user={user} />;
+      default:
+        return <HomeDashboard user={user} transactions={transactions} onAction={(action) => setActiveFlow(action as any)} />;
+    }
+  };
+
+  const renderFlow = () => {
+    if (!activeFlow) return null;
+
+    if (activeFlow === 'To OPay' || activeFlow === 'To Bank' || activeFlow === 'Withdraw') {
+      return (
+        <TransferFlow 
+          type={activeFlow} 
+          onClose={() => setActiveFlow(null)}
+          onComplete={handleTransactionComplete}
+        />
+      );
+    }
+
+    if (activeFlow === 'More') {
+      return <Services onClose={() => setActiveFlow(null)} />;
+    }
+
+    if (activeFlow === 'Airtime' || activeFlow === 'Data') {
+      return (
+        <AirtimeData 
+          type={activeFlow} 
+          onClose={() => setActiveFlow(null)} 
+          onComplete={(amount, title) => handleTransactionComplete({
+              id: Date.now().toString(),
+              title,
+              amount: -amount,
+              date: new Date().toISOString(),
+              status: 'Successful',
+              type: 'Transfer',
+              reference: Math.random().toString(36).substring(2, 12).toUpperCase()
+          })} 
+        />
+      );
+    }
+
+    if (activeFlow === 'Betting') {
+      return (
+        <Betting 
+          onClose={() => setActiveFlow(null)} 
+          onComplete={(amount, title) => handleTransactionComplete({
+              id: Date.now().toString(),
+              title,
+              amount: -amount,
+              date: new Date().toISOString(),
+              status: 'Successful',
+              type: 'Transfer',
+              reference: Math.random().toString(36).substring(2, 12).toUpperCase()
+          })} 
+        />
+      );
+    }
+
+    return (
+      <div className="fixed inset-0 bg-[#121212] z-[70] flex flex-col items-center justify-center p-8 text-center">
+        <h1 className="text-[#00D094] text-2xl font-bold mb-4">{activeFlow}</h1>
+        <p className="text-gray-400 mb-8">This service is coming soon as we continue to build the full OPay experience.</p>
+        <button 
+          onClick={() => setActiveFlow(null)}
+          className="bg-[#00D094] text-black px-8 py-3 rounded-full font-bold"
+        >
+          Go Back
+        </button>
+      </div>
+    );
+  };
+
+  return (
+    <div className="min-h-screen bg-[#121212] text-white font-sans selection:bg-[#00D094]/30">
+      <main className="max-w-md mx-auto relative min-h-screen pb-20 overflow-x-hidden">
+        <AnimatePresence mode="wait">
+          <motion.div
+            key={activeTab}
+            initial={{ opacity: 0, x: 5 }}
+            animate={{ opacity: 1, x: 0 }}
+            exit={{ opacity: 0, x: -5 }}
+            transition={{ duration: 0.2 }}
+          >
+            {renderTab()}
+          </motion.div>
+        </AnimatePresence>
+
+        <BottomNav activeTab={activeTab} setActiveTab={setActiveTab} />
+
+        <AnimatePresence>
+          {renderFlow()}
+        </AnimatePresence>
+      </main>
+    </div>
+  );
+}
