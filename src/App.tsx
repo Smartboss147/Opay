@@ -20,7 +20,7 @@ import { AnimatePresence, motion } from 'motion/react';
 export default function App() {
   const [activeTab, setActiveTab] = useState<TabType>('Home');
   const [user, setUser] = useState<UserAccount>({
-    balance: 2000000.00,
+    balance: 200000.00,
     oWealthBalance: 12000.50,
     safeBoxBalance: 14.23,
     gameBalance: 0.00,
@@ -34,7 +34,7 @@ export default function App() {
 
   // Persistence
   useEffect(() => {
-    const saved = localStorage.getItem('opay_user_data_v2');
+    const saved = localStorage.getItem('opay_user_data_v3');
     if (saved) {
       const { balance, transactions: txs } = JSON.parse(saved);
       setUser(prev => ({ ...prev, balance }));
@@ -43,7 +43,7 @@ export default function App() {
   }, []);
 
   const saveState = (newBalance: number, newTransactions: Transaction[]) => {
-    localStorage.setItem('opay_user_data_v2', JSON.stringify({ balance: newBalance, transactions: newTransactions }));
+    localStorage.setItem('opay_user_data_v3', JSON.stringify({ balance: newBalance, transactions: newTransactions }));
   };
 
   const recordTransaction = (newTx: Transaction) => {
