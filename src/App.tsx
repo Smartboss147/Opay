@@ -15,6 +15,7 @@ import GameCenter from './components/GameCenter';
 import SafeBox from './components/SafeBox';
 import SpendAndSave from './components/SpendAndSave';
 import TV from './components/TV';
+import TransactionHistory from './components/TransactionHistory';
 import { AnimatePresence, motion } from 'motion/react';
 
 export default function App() {
@@ -31,27 +32,39 @@ export default function App() {
   });
   const [transactions, setTransactions] = useState<Transaction[]>(INITIAL_TRANSACTIONS);
   const [activeFlow, setActiveFlow] = useState<FlowType | null>(null);
+  const [isLoaded, setIsLoaded] = useState(false);
 
   // Persistence
   useEffect(() => {
-    const saved = localStorage.getItem('opay_user_data_v3');
-    if (saved) {
-      const { balance, transactions: txs } = JSON.parse(saved);
-      setUser(prev => ({ ...prev, balance }));
-      setTransactions(txs);
+    try {
+      const saved = localStorage.getItem('opay_user_data_v3');
+      if (saved) {
+        const parsed = JSON.parse(saved);
+        if (typeof parsed.balance === 'number') {
+          setUser(prev => ({ ...prev, balance: parsed.balance }));
+        }
+        if (Array.isArray(parsed.transactions)) {
+          setTransactions(parsed.transactions);
+        }
+      }
+    } catch {
+      // Ignore malformed storage data
+    } finally {
+      setIsLoaded(true);
     }
   }, []);
 
-  const saveState = (newBalance: number, newTransactions: Transaction[]) => {
-    localStorage.setItem('opay_user_data_v3', JSON.stringify({ balance: newBalance, transactions: newTransactions }));
-  };
+  useEffect(() => {
+    if (!isLoaded) return;
+    localStorage.setItem(
+      'opay_user_data_v3',
+      JSON.stringify({ balance: user.balance, transactions })
+    );
+  }, [user.balance, transactions, isLoaded]);
 
   const recordTransaction = (newTx: Transaction) => {
-    const newBalance = user.balance + newTx.amount;
-    const newTxs = [newTx, ...transactions];
-    setUser(prev => ({ ...prev, balance: newBalance }));
-    setTransactions(newTxs);
-    saveState(newBalance, newTxs);
+    setUser(prev => ({ ...prev, balance: prev.balance + newTx.amount }));
+    setTransactions(prev => [newTx, ...prev]);
   };
 
   const handleTransactionComplete = (newTx: Transaction) => {
@@ -70,7 +83,7 @@ export default function App() {
       case 'Rewards':
         return <Rewards />;
       case 'Me':
-        return <Me user={user} />;
+        return <Me user={user} onOpenHistory={() => setActiveFlow('History')} />;
       default:
         return <HomeDashboard user={user} transactions={transactions} onAction={(action) => setActiveFlow(action as any)} />;
     }
@@ -79,12 +92,22 @@ export default function App() {
   const renderFlow = () => {
     if (!activeFlow) return null;
 
+    if (activeFlow === 'History') {
+      return (
+        <TransactionHistory
+          transactions={transactions}
+          onClose={() => setActiveFlow(null)}
+        />
+      );
+    }
+
     if (activeFlow === 'To OPay' || activeFlow === 'To Bank' || activeFlow === 'Withdraw') {
       return (
         <TransferFlow 
           type={activeFlow} 
           onClose={() => setActiveFlow(null)}
           onComplete={recordTransaction}
+          onOpenHistory={() => setActiveFlow('History')}
         />
       );
     }
@@ -98,13 +121,14 @@ export default function App() {
         <AirtimeData 
           type={activeFlow} 
           onClose={() => setActiveFlow(null)} 
+          onOpenHistory={() => setActiveFlow('History')}
           onComplete={(amount, title) => handleTransactionComplete({
               id: Date.now().toString(),
               title,
               amount: -amount,
               date: new Date().toISOString(),
               status: 'Successful',
-              type: 'Transfer'
+              type: activeFlow
           })} 
         />
       );
@@ -114,13 +138,14 @@ export default function App() {
       return (
         <Betting 
           onClose={() => setActiveFlow(null)} 
+          onOpenHistory={() => setActiveFlow('History')}
           onComplete={(amount, title) => handleTransactionComplete({
               id: Date.now().toString(),
               title,
               amount: -amount,
               date: new Date().toISOString(),
               status: 'Successful',
-              type: 'Transfer'
+              type: 'Betting'
           })} 
         />
       );
@@ -142,13 +167,14 @@ export default function App() {
         return (
             <TV 
                 onClose={() => setActiveFlow(null)} 
+                onOpenHistory={() => setActiveFlow('History')}
                 onComplete={(amount, title) => handleTransactionComplete({
                     id: Date.now().toString(),
                     title,
                     amount: -amount,
                     date: new Date().toISOString(),
                     status: 'Successful',
-                    type: 'Transfer'
+                    type: 'TV'
                 })}
             />
         );

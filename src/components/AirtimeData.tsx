@@ -6,9 +6,10 @@ interface AirtimeDataProps {
   type: 'Airtime' | 'Data';
   onClose: () => void;
   onComplete: (amount: number, title: string) => void;
+  onOpenHistory?: () => void;
 }
 
-export default function AirtimeData({ type, onClose, onComplete }: AirtimeDataProps) {
+export default function AirtimeData({ type, onClose, onComplete, onOpenHistory }: AirtimeDataProps) {
   const [phoneNumber, setPhoneNumber] = useState('080 8000 0597');
   const [selectedPlan, setSelectedPlan] = useState<number | null>(null);
 
@@ -43,7 +44,7 @@ export default function AirtimeData({ type, onClose, onComplete }: AirtimeDataPr
           </button>
           <h1 className="text-white text-lg font-bold">{type}</h1>
         </div>
-        <button className="text-[#00D094] font-medium text-sm">History</button>
+        <button onClick={() => onOpenHistory?.()} className="text-[#00D094] font-medium text-sm">History</button>
       </header>
 
       <div className="flex-1 overflow-y-auto">

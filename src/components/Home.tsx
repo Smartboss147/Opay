@@ -42,16 +42,20 @@ export default function HomeDashboard({ user, transactions, onAction }: HomeProp
           <ShieldCheck size={14} fill="currentColor" />
           <span>Available Balance</span>
           <Eye size={14} />
-          <div className="ml-auto flex items-center gap-1">
+          <button
+            type="button"
+            onClick={() => onAction('History')}
+            className="ml-auto flex items-center gap-1 cursor-pointer active:opacity-70"
+          >
             <span>Transaction History</span>
             <ChevronRight size={14} />
-          </div>
+          </button>
         </div>
         
-        <div className="flex items-baseline gap-1 text-black font-black text-4xl mb-4 tracking-tighter">
-          <span className="text-2xl">₦</span>
+        <div className="flex items-baseline gap-1 text-black font-bold text-2xl mb-4 tracking-tight">
+          <span className="text-base">₦</span>
           <span>{user.balance.toLocaleString('en-NG', { minimumFractionDigits: 2 })}</span>
-          <ChevronRight size={28} className="ml-1 opacity-50" />
+          <ChevronRight size={18} className="ml-0.5 opacity-60 self-center" />
         </div>
 
         <button className="bg-[#121212]/10 border border-black/10 text-black text-xs font-bold px-4 py-2 rounded-full absolute right-5 bottom-5">
@@ -62,7 +66,12 @@ export default function HomeDashboard({ user, transactions, onAction }: HomeProp
       {/* Mini Transaction List */}
       <section className="bg-[#1E2228] rounded-2xl overflow-hidden divide-y divide-gray-800/50">
         {transactions.slice(0, 2).map((tx) => (
-          <div key={tx.id} className="p-4 flex items-center gap-3">
+          <button
+            type="button"
+            key={tx.id}
+            onClick={() => onAction('History')}
+            className="w-full p-4 flex items-center gap-3 text-left active:bg-gray-800/50 transition-colors"
+          >
              <div className={`w-10 h-10 rounded-full flex items-center justify-center ${tx.amount < 0 ? 'bg-indigo-500/10 text-indigo-400' : 'bg-purple-500/10 text-purple-400'}`}>
                 {tx.amount < 0 ? <ArrowUpRight size={20} /> : <Database size={20} />}
               </div>
@@ -76,7 +85,7 @@ export default function HomeDashboard({ user, transactions, onAction }: HomeProp
                 </p>
                 <p className="text-[10px] text-[#00D094] font-bold italic">Successful</p>
               </div>
-          </div>
+          </button>
         ))}
       </section>
 

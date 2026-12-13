@@ -4,9 +4,10 @@ import { ChevronLeft, ChevronRight, Gamepad2, Trophy, MoreHorizontal, Zap } from
 interface BettingProps {
   onClose: () => void;
   onComplete: (amount: number, title: string) => void;
+  onOpenHistory?: () => void;
 }
 
-export default function Betting({ onClose, onComplete }: BettingProps) {
+export default function Betting({ onClose, onComplete, onOpenHistory }: BettingProps) {
   const [userId, setUserId] = useState('09068422417');
   const [activeBookie, setActiveBookie] = useState('SportyBet');
 
@@ -35,7 +36,7 @@ export default function Betting({ onClose, onComplete }: BettingProps) {
           </button>
           <h1 className="text-white text-lg font-bold">Betting</h1>
         </div>
-        <button className="text-[#00D094] font-medium text-sm">History</button>
+        <button onClick={() => onOpenHistory?.()} className="text-[#00D094] font-medium text-sm">History</button>
       </header>
 
       <div className="flex-1 overflow-y-auto">

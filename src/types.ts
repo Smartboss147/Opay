@@ -42,4 +42,5 @@ export type FlowType =
   | 'SafeBox' 
   | 'Spend & Save' 
   | 'GameCenter' 
-  | 'More';
+  | 'More'
+  | 'History';

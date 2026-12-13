@@ -4,9 +4,10 @@ import { ChevronLeft, ChevronRight, History, Search, User, CreditCard } from 'lu
 interface TVProps {
   onClose: () => void;
   onComplete: (amount: number, title: string) => void;
+  onOpenHistory?: () => void;
 }
 
-export default function TV({ onClose, onComplete }: TVProps) {
+export default function TV({ onClose, onComplete, onOpenHistory }: TVProps) {
   const [smartcard, setSmartcard] = useState('');
 
   const plans = [
@@ -35,7 +36,7 @@ export default function TV({ onClose, onComplete }: TVProps) {
           </button>
           <h1 className="text-white text-lg font-bold">TV</h1>
         </div>
-        <button className="text-[#00D094] font-medium text-sm">History</button>
+        <button onClick={() => onOpenHistory?.()} className="text-[#00D094] font-medium text-sm">History</button>
       </header>
 
       <div className="flex-1 overflow-y-auto">

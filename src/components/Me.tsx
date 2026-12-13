@@ -3,9 +3,10 @@ import { UserAccount } from '../types';
 
 interface MeProps {
   user: UserAccount;
+  onOpenHistory?: () => void;
 }
 
-export default function Me({ user }: MeProps) {
+export default function Me({ user, onOpenHistory }: MeProps) {
   return (
     <div className="flex flex-col gap-4 pb-24">
       {/* Header */}
@@ -33,8 +34,8 @@ export default function Me({ user }: MeProps) {
           <Smartphone size={12} />
         </div>
         <div className="flex justify-between items-center">
-            <div className="flex items-baseline gap-1 text-white font-bold text-3xl">
-                <span className="text-xl">₦</span>
+            <div className="flex items-baseline gap-1 text-white font-bold text-2xl">
+                <span className="text-base">₦</span>
                 <span>{user.balance.toLocaleString('en-NG', { minimumFractionDigits: 2 })}</span>
             </div>
             <div className="bg-green-900/20 text-green-500 text-[10px] font-bold px-2 py-1 rounded-full border border-green-500/20">
@@ -72,7 +73,15 @@ export default function Me({ user }: MeProps) {
           { icon: Store, label: 'My BizPayment', sub: 'Receive payment for business', color: 'text-green-600', badge: 'Fast TFR' },
           { icon: Users, label: 'OJunior', sub: 'Create an account for your child/ward', color: 'text-green-500' },
         ].map((item, i) => (
-          <div key={i} className="p-4 flex justify-between items-center active:bg-gray-800 transition-colors cursor-pointer">
+          <div
+            key={i}
+            onClick={() => {
+              if (item.label === 'Transaction History' && onOpenHistory) {
+                onOpenHistory();
+              }
+            }}
+            className="p-4 flex justify-between items-center active:bg-gray-800 transition-colors cursor-pointer"
+          >
             <div className="flex items-center gap-3">
               <div className={`w-10 h-10 rounded-xl bg-gray-900 flex items-center justify-center ${item.color}`}>
                 <item.icon size={22} />

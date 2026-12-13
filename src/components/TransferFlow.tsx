@@ -8,9 +8,10 @@ interface TransferFlowProps {
   type: 'To OPay' | 'To Bank' | 'Withdraw';
   onClose: () => void;
   onComplete: (tx: Transaction) => void;
+  onOpenHistory?: () => void;
 }
 
-export default function TransferFlow({ type, onClose, onComplete }: TransferFlowProps) {
+export default function TransferFlow({ type, onClose, onComplete, onOpenHistory }: TransferFlowProps) {
   const [step, setStep] = useState(1);
   const [amount, setAmount] = useState('');
   const [recipient, setRecipient] = useState('');
@@ -61,7 +62,7 @@ export default function TransferFlow({ type, onClose, onComplete }: TransferFlow
           </h1>
         </div>
         {step !== 4 && (
-          <button className="text-[#00D094] font-medium text-sm">History</button>
+          <button onClick={() => onOpenHistory?.()} className="text-[#00D094] font-medium text-sm">History</button>
         )}
       </header>
 
@@ -137,7 +138,7 @@ export default function TransferFlow({ type, onClose, onComplete }: TransferFlow
                         <select 
                             value={bank} 
                             onChange={(e) => setBank(e.target.value)}
-                            className="w-full bg-[#121212] border-b border-gray-700 pb-3 text-white focus:outline-none"
+                            className="w-full bg-[#121212] border border-gray-700 rounded-xl px-3 py-3 text-white text-sm focus:outline-none focus:border-[#00D094]"
                         >
                             {BANKS.map(b => <option key={b} value={b}>{b}</option>)}
                         </select>
@@ -286,7 +287,8 @@ export default function TransferFlow({ type, onClose, onComplete }: TransferFlow
                   </div>
                   <button 
                     onClick={handleConfirm}
-                    className="bg-[#00D094] w-full text-black font-bold py-4 rounded-xl mt-4 text-lg"
+                    disabled={isProcessing}
+                    className="bg-[#00D094] disabled:bg-gray-700 w-full text-black font-bold py-4 rounded-xl mt-4 text-lg"
                   >
                     Pay ₦{(parseFloat(amount) + 0.70).toLocaleString('en-NG', { minimumFractionDigits: 2 })}
                   </button>

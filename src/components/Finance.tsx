@@ -29,8 +29,8 @@ export default function Finance({ user }: FinanceProps) {
         </div>
         
         <div className="flex justify-between items-end">
-          <div className="flex items-baseline gap-1 text-black font-bold text-3xl">
-            <span className="text-xl">₦</span>
+          <div className="flex items-baseline gap-1 text-black font-bold text-2xl">
+            <span className="text-base">₦</span>
             <span>{user.balance.toLocaleString('en-NG', { minimumFractionDigits: 2 })}</span>
           </div>
           <div className="text-right">
